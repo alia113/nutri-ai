@@ -142,7 +142,7 @@ async function analyze(file){
  const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file)});
  const img=new Image();await new Promise(r=>{img.onload=r;img.src=url});const c=document.createElement('canvas');const sc=Math.min(1,768/Math.max(img.width,img.height));c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);S.cam=c.toDataURL('image/jpeg',.8);
  render();const m=$('#scanmsg');
- const ep=window.NUTRI_AI_URL||LS('ai_url');
+ const ep=window.NUTRI_AI_URL||LS('ai_url')||'https://nutri-ai.abd88926.workers.dev';
  if(!ep){m.innerHTML='AI estimation is not connected yet, so I can\'t read this photo. Pick the foods manually:<br><button class="btn" style="margin-top:12px" data-go="addfood">Add food manually</button>';bind();return}
  m.textContent='Analyzing your meal…';
  try{const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:S.cam.split(',')[1],mime:'image/jpeg'})});const j=await r.json();if(!j.items||!j.items.length)throw 0;S.tmp.res={items:j.items.map(x=>({n:x.name,k:Math.round(x.kcal),p:Math.round(x.protein),c:Math.round(x.carbs),f:Math.round(x.fat)})),note:'AI estimate. Portions are approximate.'};go('result')}catch(e){m.innerHTML='Could not analyze the photo. Try again or add manually.<br><button class="btn" style="margin-top:12px" data-go="addfood">Add food manually</button>';bind()}
